@@ -71,7 +71,7 @@ function ttsFallback(text, done){
 function playOne(text, done){
   const h = A[text];
   if (!h){ ttsFallback(text, done); return; }
-  player.src = 'a/' + h + '.mp3'; player.playbackRate = +spd.value; player.preservesPitch = true;
+  player.src = 'a2/' + h + '.mp3'; player.playbackRate = +spd.value; player.preservesPitch = true;
   player.onended = done; player.onerror = () => ttsFallback(text, done);
   player.play().catch(() => ttsFallback(text, done));
 }
