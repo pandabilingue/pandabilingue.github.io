@@ -39,6 +39,7 @@ h3{font-size:17px;margin:22px 0 8px;color:var(--mut)}
 .all{margin:6px 0 0}
 footer{color:var(--mut);font-size:14px;max-width:860px;margin:auto;padding:0 max(5vw,16px) 40px}
 @media (prefers-reduced-motion:no-preference){.play{transition:transform .15s}.play:active{transform:scale(.92)}}
+.nums{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 18px}.play.num{width:56px;height:56px;font-size:20px;font-weight:700}
 </style></head><body>
 <header><div class="hd"><div class="seal zh">你好</div><div><h1>Chino básico · Audio</h1><p>Toca ▶ para escuchar cada palabra, frase, diálogo y lectura del libro <b>Chino básico para hispanohablantes · Nivel 1</b>.</p></div></div></header>
 <main>
@@ -98,9 +99,23 @@ function row(hz, py, es, who){
 function playAll(list, btn){ playList(list, btn); }
 const views = [{id:'tonos', label:'Tonos'}].concat(D.themes.map(t => ({id:t.id, label:t.n + '. ' + t.es})));
 views.forEach(v => { const a = el('a', null, v.label); a.href = '#' + v.id; a.dataset.id = v.id; nav.append(a); });
+const CU = {"c1": [["A. Escucha y rodea", ["不客气", "没关系", "叫", "我们", "小姐", "谢谢", "你好", "朋友"], 1], ["B. Escribe el tono", ["他", "我", "请", "是", "你", "叫"], 9], ["C. Dictado", ["先生", "名字", "同学", "老师"], 15]], "c2": [["A. Escucha y rodea", ["一", "二", "本", "五", "三", "八", "零", "九"], 1], ["B. Escribe el tono", ["九", "七", "二", "三", "一", "五"], 9], ["C. Dictado", ["四", "几", "六", "岁"], 15]], "c3": [["A. Escucha y rodea", ["爷爷", "这", "女儿", "妹妹", "奶奶", "爸爸", "姐姐", "儿子"], 1], ["B. Escribe el tono", ["有", "猫", "家", "人", "这", "狗"], 9], ["C. Dictado", ["弟弟", "桌子", "的", "妈妈"], 15]], "c4": [["A. Escucha y rodea", ["喝", "饭店", "咖啡", "苹果", "牛奶", "水果", "米饭", "吃"], 1], ["B. Escribe el tono", ["水", "喝", "茶", "菜", "想", "吃"], 9], ["C. Dictado", ["好吃", "包子", "饺子", "面条"], 15]], "c5": [["A. Escucha y rodea", ["现在", "中午", "上午", "下午", "星期一", "年", "今天", "号"], 1], ["B. Escribe el tono", ["卖", "这", "路", "家", "书", "写"], 9], ["C. Dictado", ["月", "晚上", "星期天", "点"], 15]], "c6": [["A. Escucha y rodea", ["块", "东西", "买", "卖", "商店", "衣服", "这个", "太"], 1], ["B. Escribe el tono", ["贵", "买", "钱", "太", "要", "卖"], 9], ["C. Dictado", ["那个", "一点儿", "多少钱", "便宜"], 15]], "c7": [["A. Escucha y rodea", ["右边", "住", "洗手间", "前面", "左边", "学校", "哪儿", "那儿"], 1], ["B. Escribe el tono", ["里", "那", "在", "下", "住", "上"], 9], ["C. Dictado", ["火车站", "机场", "北京", "西班牙"], 15]], "c8": [["A. Escucha y rodea", ["酒店", "坐", "票", "路", "公交车", "开", "远", "出租车"], 1], ["B. Escribe el tono", ["去", "开", "远", "走", "坐", "近"], 9], ["C. Dictado", ["火车", "地铁", "回", "来"], 15]], "c9": [["A. Escucha y rodea", ["电视", "电脑", "汉语", "喂", "看见", "说", "听", "书"], 1], ["B. Escribe el tono", ["做", "书", "写", "会", "喂", "字"], 9], ["C. Dictado", ["喜欢", "工作", "看电视", "学习"], 15]], "c10": [["A. Escucha y rodea", ["怎么样", "热", "很", "风", "夏天", "下雨", "太阳", "冬天"], 1], ["B. Escribe el tono", ["块", "很", "去", "热", "哪", "这"], 9], ["C. Dictado", ["冷", "天气", "秋天", "春天"], 15]], "c11": [["A. Escucha y rodea", ["漂亮", "多", "累", "爱", "医生", "不舒服", "高兴", "小"], 1], ["B. Escribe el tono", ["多", "对", "饿", "小", "累", "爱"], 9], ["C. Dictado", ["少", "好", "渴", "大"], 15]], "c12": [["A. Escucha y rodea", ["多少", "哪儿", "几", "知道", "了", "不", "读", "和"], 1], ["B. Escribe el tono", ["谁", "读", "不", "能", "都", "和"], 9], ["C. Dictado", ["吗", "懂", "什么时候", "呢"], 15]], "ex1": [["I. Rodea la palabra", ["七", "秋天", "昨天", "字", "了", "晚上", "风", "下雨", "百", "喂"], 1], ["II. Rodea el significado", ["你是哪国人？", "我在家。", "冬天很冷。", "我没有哥哥。", "很好吃！"], 11]], "ex2": [["I. Rodea la palabra", ["票", "那", "没关系", "先生", "下雨", "开", "看见", "饭店", "那儿", "吗"], 1], ["II. Rodea el significado", ["我喜欢夏天。", "便宜一点儿吧。", "太贵了！", "你多大？", "我喜欢看书。"], 11]]};
+function renderCU(id){
+  const ex = id.startsWith('ex');
+  view.append(el('h2', null, ex ? 'Cuaderno · Examen de práctica ' + id.slice(2) : 'Cuaderno · Tema ' + id.slice(1) + ' · Escucha'));
+  view.append(el('p', 'es', 'Toca el número del ejercicio. Puedes escucharlo las veces que quieras.'));
+  CU[id].forEach(([title, texts, start]) => {
+    view.append(el('h3', null, title));
+    const g = el('div', 'nums');
+    texts.forEach((t, k) => { const b = el('button', 'play num', String(start + k)); b.setAttribute('aria-label', 'Audio ' + (start + k)); b.addEventListener('click', () => speak(t, b)); g.append(b); });
+    view.append(g);
+  });
+  window.scrollTo(0, 0);
+}
 function render(){
   const id = (location.hash || '#tonos').slice(1);
   view.replaceChildren();
+  if (CU[id]){ nav.querySelectorAll('a').forEach(a => a.classList.remove('on')); renderCU(id); return; }
   nav.querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.id === id));
   if (id === 'tonos' || !D.themes.some(t => t.id === id)){
     view.append(el('h2', null, 'Los cuatro tonos'), el('p', 'es', 'Escucha cómo cambia la sílaba «ma» con cada tono. Repite en voz alta exagerando la melodía.'));
